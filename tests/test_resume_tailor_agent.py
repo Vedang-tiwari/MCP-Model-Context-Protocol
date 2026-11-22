@@ -70,6 +70,9 @@ class TestResumeTailorAgent(unittest.TestCase):
         self.assertIn("ALEX MERCER", artifacts.ats_text)
         self.assertIn("TechNova Solutions", artifacts.ats_text)
         self.assertIn("University of California, Berkeley", artifacts.ats_text)
+        self.assertIn("OBJECTIVE", artifacts.ats_text)
+        self.assertIn("EDUCATION", artifacts.ats_text)
+        self.assertIn("SKILL SUMMARY", artifacts.ats_text)
 
     def test_zero_fabrication_audit_catches_hallucinations(self):
         p_yaml = self.profile_mgr.get_profile_yaml()
