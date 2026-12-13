@@ -30,6 +30,12 @@ class ProfileManager:
             if example_prefs.exists():
                 self.prefs_path.write_text(example_prefs.read_text(encoding="utf-8"), encoding="utf-8")
 
+        yaml_path = getattr(settings, "PROFILE_YAML_PATH", self.profile_path.parent / "profile.yaml")
+        if not yaml_path.exists():
+            example_yaml = yaml_path.parent / "profile.example.yaml"
+            if example_yaml.exists():
+                yaml_path.write_text(example_yaml.read_text(encoding="utf-8"), encoding="utf-8")
+
         self.profile: CandidateProfile = self._load_profile()
         self.preferences: SearchPreferences = self._load_preferences()
 

@@ -167,8 +167,13 @@ class ResumeTailorAgent:
         docx_file = self.artifacts_dir / f"{base_filename}.docx"
         docx_path_str = None
         try:
+            identity = p_yaml.get("identity", {})
             docx_data = {
-                "full_name": p_yaml.get("identity", {}).get("full_name", "ALEX MERCER"),
+                "full_name": identity.get("full_name", "Alex Mercer"),
+                "email": identity.get("email", "alex.mercer@example.com"),
+                "phone": identity.get("phone", "+1 (555) 019-2834"),
+                "tagline": identity.get("tagline", "Open to Relocation | Willing to work remotely"),
+                "links": identity.get("links", {}),
                 "objective": tailored.get("summary", ""),
                 "education": p_yaml.get("education", [{}])[0] if p_yaml.get("education") else {},
                 "experiences": tailored.get("experience", []),
@@ -589,7 +594,7 @@ class ResumeTailorAgent:
         Renders clean, single-column ATS text formatted strictly matching the candidate's resume template.
         """
         identity = profile.get("identity", {})
-        full_name = identity.get("full_name", "ALEX MERCER").upper()
+        full_name = identity.get("full_name", "Alex Mercer").upper()
         email = identity.get("email", "alex.mercer@example.com")
         phone = identity.get("phone", "+1 (555) 019-2834")
         tagline = identity.get("tagline", "Open to Relocation | Willing to work remotely")
@@ -606,8 +611,8 @@ class ResumeTailorAgent:
         ]
 
         for edu in profile.get("education", []):
-            deg = edu.get("degree", "Bachelor of Technology in Computer Science & Engineering")
-            dates = edu.get("dates", "08/2023 – 05/2027")
+            deg = edu.get("degree", "Bachelor of Science in Computer Science")
+            dates = edu.get("dates", "08/2018 – 05/2022")
             inst = edu.get("institution", "University of California, Berkeley")
             coursework = edu.get("coursework", ["Data Structures & Algorithms", "Operating Systems", "Database Management Systems", "Machine Learning", "Computer Networks"])
             lines.append(f"{deg}\t{dates}")
@@ -661,7 +666,7 @@ class ResumeTailorAgent:
         Strictly conforms to candidate's resume template.
         """
         identity = profile.get("identity", {})
-        full_name = identity.get("full_name", "ALEX MERCER").upper()
+        full_name = identity.get("full_name", "Alex Mercer").upper()
         email = identity.get("email", "alex.mercer@example.com")
         phone = identity.get("phone", "+1 (555) 019-2834")
         tagline = identity.get("tagline", "Open to Relocation | Willing to work remotely")
@@ -673,8 +678,8 @@ class ResumeTailorAgent:
         # Build Education HTML
         edu_html = ""
         for edu in profile.get("education", []):
-            deg = edu.get("degree", "Bachelor of Technology in Computer Science & Engineering")
-            dates = edu.get("dates", "08/2023 – 05/2027")
+            deg = edu.get("degree", "Bachelor of Science in Computer Science")
+            dates = edu.get("dates", "08/2018 – 05/2022")
             inst = edu.get("institution", "University of California, Berkeley")
             coursework = edu.get("coursework", ["Data Structures & Algorithms", "Operating Systems", "Database Management Systems", "Machine Learning", "Computer Networks"])
             cw_str = ", ".join(coursework)

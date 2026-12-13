@@ -61,7 +61,10 @@ projects:
   - name: "Autonomous Job Scout & Application System"
     dates: "2024"
     role: "Lead Creator"
-    technologies: "Python, FastAPI, Playwright, Model Context Protocol (MCP), SQLite, Groq, Ollama"
+    link: "https://github.com/alexmercer-dev/autonomous-job-agent"
+    technologies: ["Python", "FastAPI", "Playwright", "SQLite", "Gemini"]
+    stack: ["Python", "FastAPI", "Playwright", "SQLite", "Gemini"]
+    impact: "Built a 24/7 autonomous job scouting and application system supporting multi-ATS integrations."
     bullets:
       - "Engineered 24/7 autonomous job scout and application agent monitoring 30+ career platforms in real-time."
       - "Built stealth Playwright browser dispatcher reusing authenticated Chrome profiles with CDP session reuse."
@@ -70,7 +73,10 @@ projects:
   - name: "High-Throughput Event Streaming Pipeline"
     dates: "2023"
     role: "Core Developer"
-    technologies: "Python, Redis, PostgreSQL, Docker, AsyncIO"
+    link: "https://github.com/alexmercer-dev/event-pipeline"
+    technologies: ["Python", "Redis", "PostgreSQL", "Docker", "AsyncIO"]
+    stack: ["Python", "Redis", "PostgreSQL", "Docker", "AsyncIO"]
+    impact: "Engineered distributed streaming architecture with sub-10ms delivery."
     bullets:
       - "Engineered distributed streaming architecture with sub-10ms delivery for 500k+ events/sec."
       - "Designed automated retry and dead-letter queues ensuring zero data loss during network partitions."
@@ -94,6 +100,7 @@ skills:
     - "Kubernetes"
     - "Kafka"
     - "GraphQL"
+    - "LangChain"
     - "TailwindCSS"
   databases:
     - "PostgreSQL"
@@ -101,8 +108,22 @@ skills:
     - "Redis"
     - "MongoDB"
 
+certifications:
+  - name: "AWS Certified Solutions Architect – Associate"
+    issuer: "Amazon Web Services"
+    year: 2023
+  - name: "DeepLearning.AI Machine Learning Specialization"
+    issuer: "Coursera"
+    year: 2023
+  - name: "PostgreSQL High Performance"
+    issuer: "PostgreSQL Org"
+    year: 2023
+  - name: "Docker & Container Orchestration"
+    issuer: "Docker Certified"
+    year: 2023
+
 preferences:
-  target_roles:
+  target_titles:
     - "Software Engineer"
     - "Senior Software Engineer"
     - "AI Engineer"
@@ -115,3 +136,18 @@ preferences:
   max_job_age_hours: 24
   match_threshold_percent: 70
   auto_apply: false
+  blocklist_companies:
+    - "Revature"
+    - "CyberCoders"
+  blocklist_keywords:
+    - "unpaid"
+    - "commission only"
+    - "no salary"
+    - "MLM"
+    - "pyramid"
+
+automation:
+  mode: "review"
+  max_applications_per_day: null
+  max_per_platform_per_day: null
+  active_hours_local: null

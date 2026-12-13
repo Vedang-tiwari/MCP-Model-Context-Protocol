@@ -30,11 +30,11 @@ class ResumeDocxRenderer:
         self._ensure_template_exists()
 
     def _ensure_template_exists(self):
-        """Ensures the source template exists, copying from brain user upload if needed."""
+        """Ensures the source template exists, initializing from the open-source example template if needed."""
         if not self.template_path.exists():
             fallback_sources = [
-                Path(r"data/templates/mcp-resume-template.example.docx"),
-                Path("data/resumes/resume_fde.docx")
+                Path("data/templates/mcp-resume-template.example.docx"),
+                Path("data/resumes/resume_fde.docx"),
             ]
             for src in fallback_sources:
                 if src.exists():
@@ -45,11 +45,14 @@ class ResumeDocxRenderer:
 
     def get_default_template_data(self, profile_yaml: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
-        Returns structured dictionary for the candidate based on profile.yaml.
+        Returns structured dictionary for the candidate based on config/profile.yaml
+        (falling back to config/profile.example.yaml if absent).
         """
         if profile_yaml is None:
             import yaml
             prof_file = Path("config/profile.yaml")
+            if not prof_file.exists():
+                prof_file = Path("config/profile.example.yaml")
             if prof_file.exists():
                 with open(prof_file, "r", encoding="utf-8") as f:
                     profile_yaml = yaml.safe_load(f) or {}
@@ -57,6 +60,9 @@ class ResumeDocxRenderer:
                 profile_yaml = {}
 
         identity = profile_yaml.get("identity", {})
+        links = identity.get("links", {})
+        email = identity.get("email", "alex.mercer@example.com")
+        phone = identity.get("phone", "+1 (555) 019-2834")
         education_list = profile_yaml.get("education", [])
         primary_edu = education_list[0] if education_list else {}
         coursework = primary_edu.get("coursework", [
@@ -124,8 +130,15 @@ class ResumeDocxRenderer:
         strong = skills.get("strong", ["Python", "TypeScript", "JavaScript", "FastAPI", "React", "Playwright", "PostgreSQL", "Redis", "Docker", "Git"])
 
         return {
-            "full_name": identity.get("full_name", "ALEX MERCER"),
-            "contact_line": f"Email: {identity.get('email', 'alex.mercer@example.com')} | Mob: {identity.get('phone', '+1 (555) 019-2834')} | GitHub | LinkedIn | Portfolio",
+            "full_name": identity.get("full_name", "Alex Mercer"),
+            "email": email,
+            "phone": phone,
+            "links": {
+                "github": links.get("github", "https://github.com/alexmercer-dev"),
+                "linkedin": links.get("linkedin", "https://www.linkedin.com/in/alexmercer-dev"),
+                "portfolio": links.get("portfolio", "https://alexmercer.dev"),
+            },
+            "contact_line": f"Email: {email} | Mob: {phone} | GitHub | LinkedIn | Portfolio",
             "tagline": identity.get("tagline", "Open to Relocation | Willing to work remotely"),
             "objective": (
                 "AI/ML and Software Engineering practitioner specializing in autonomous agent workflows, distributed backend systems, "
@@ -133,9 +146,9 @@ class ResumeDocxRenderer:
                 "using Python, FastAPI, Playwright, React, PostgreSQL, and Docker."
             ),
             "education": {
-                "degree": primary_edu.get("degree", "Bachelor of Technology in Computer Science & Engineering"),
+                "degree": primary_edu.get("degree", "Bachelor of Science in Computer Science"),
                 "institution": primary_edu.get("institution", "University of California, Berkeley"),
-                "dates": primary_edu.get("dates", "08/2023 – 05/2027"),
+                "dates": primary_edu.get("dates", "08/2018 – 05/2022"),
                 "coursework": coursework
             },
             "experiences": experiences,
@@ -259,18 +272,62 @@ class ResumeDocxRenderer:
             t2.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
             t2.text = ", ".join(tech_list) if isinstance(tech_list, list) else str(tech_list)
 
+        # 0. Update HEADER & EDUCATION IDENTITY (P0-P2, P6-P7) & Hyperlink targets
+        full_name = data.get("full_name")
+        if full_name and len(paras) > 0:
+            t_nodes = paras[0].findall(".//w:t", NS_MAP)
+            if t_nodes:
+                t_nodes[0].text = str(full_name).upper()
+                for extra_t in t_nodes[1:]:
+                    extra_t.text = ""
+
+        if len(paras) > 1 and (data.get("email") or data.get("phone")):
+            new_email = data.get("email")
+            new_phone = data.get("phone")
+            # Update email and phone text runs directly while keeping template styling & hyperlinks intact
+            for t_el in paras[1].findall("./w:r/w:t", NS_MAP):
+                txt = t_el.text or ""
+                if new_email and "@" in txt:
+                    t_el.text = str(new_email)
+                elif new_phone and (any(c.isdigit() for c in txt) and len(txt.strip()) >= 7):
+                    t_el.text = str(new_phone)
+
+        links = data.get("links") or {}
+        if isinstance(links, dict) and "word/_rels/document.xml.rels" in file_map:
+            rels_xml = file_map["word/_rels/document.xml.rels"].decode("utf-8", errors="ignore")
+            rels_root = ET.fromstring(rels_xml)
+            for rel in rels_root:
+                target = rel.attrib.get("Target", "")
+                if "github.com" in target.lower() and links.get("github"):
+                    rel.attrib["Target"] = links["github"]
+                elif "linkedin.com" in target.lower() and links.get("linkedin"):
+                    rel.attrib["Target"] = links["linkedin"]
+                elif target.startswith("http") and "github.com" not in target.lower() and "linkedin.com" not in target.lower() and links.get("portfolio"):
+                    rel.attrib["Target"] = links["portfolio"]
+            file_map["word/_rels/document.xml.rels"] = ET.tostring(rels_root, encoding="utf-8", xml_declaration=True)
+
+        if data.get("tagline") and len(paras) > 2:
+            _set_run_text(paras[2], str(data["tagline"]), size_val="20")
+
         # 1. Update OBJECTIVE (P4)
         if len(paras) > 4:
             obj_text = data.get("objective") or data.get("summary") or ""
             if obj_text:
                 _set_run_text(paras[4], obj_text, size_val="20")
 
-        # 2. Update EDUCATION Coursework (P8)
-        if len(paras) > 8:
-            edu_info = data.get("education", {})
-            coursework = edu_info.get("coursework", []) if isinstance(edu_info, dict) else []
-            if coursework:
-                _set_run_text(paras[8], f"Relevant Coursework: {', '.join(coursework)}", size_val="20")
+        # 2. Update EDUCATION (P6, P7, P8)
+        edu_info = data.get("education", {})
+        if isinstance(edu_info, dict):
+            if len(paras) > 6 and (edu_info.get("degree") or edu_info.get("dates")):
+                deg = edu_info.get("degree", "Bachelor of Science in Computer Science")
+                dates = edu_info.get("dates", "")
+                _set_header_with_tab(paras[6], deg, dates, left_size="20", right_size="20", is_exp=True)
+            if len(paras) > 7 and edu_info.get("institution"):
+                _set_run_text(paras[7], edu_info["institution"], size_val="20")
+            if len(paras) > 8:
+                coursework = edu_info.get("coursework", [])
+                if coursework:
+                    _set_run_text(paras[8], f"Relevant Coursework: {', '.join(coursework)}", size_val="20")
 
         # 3. Update EXPERIENCE (P10-P17)
         exps = data.get("experiences", [])
@@ -373,6 +430,19 @@ class ResumeDocxRenderer:
         new_xml = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         file_map["word/document.xml"] = new_xml
 
+        # Ensure docProps/core.xml creator matches active candidate instead of template author
+        if "docProps/core.xml" in file_map:
+            core_xml = file_map["docProps/core.xml"].decode("utf-8", errors="ignore")
+            try:
+                core_root = ET.fromstring(core_xml)
+                creator_name = str(data.get("full_name") or "Candidate")
+                for el in core_root.iter():
+                    if el.tag.endswith("creator") or el.tag.endswith("lastModifiedBy"):
+                        el.text = creator_name
+                file_map["docProps/core.xml"] = ET.tostring(core_root, encoding="utf-8", xml_declaration=True)
+            except Exception:
+                pass
+
         with zipfile.ZipFile(out_file, "w", compression=zipfile.ZIP_DEFLATED) as zout:
             for fname, content in file_map.items():
                 zout.writestr(fname, content)
@@ -385,7 +455,7 @@ class ResumeDocxRenderer:
         Renders ATS-compliant single-column plain text corresponding to the template.
         """
         lines = []
-        lines.append(data.get("full_name", "ALEX MERCER"))
+        lines.append(data.get("full_name", "Alex Mercer").upper())
         lines.append(data.get("contact_line", "Email: alex.mercer@example.com | Mob: +1 (555) 019-2834 | GitHub | LinkedIn | Portfolio"))
         lines.append(data.get("tagline", "Open to Relocation | Willing to work remotely"))
         lines.append("")
@@ -394,7 +464,7 @@ class ResumeDocxRenderer:
         lines.append("")
         lines.append("EDUCATION")
         edu = data.get("education", {})
-        lines.append(f"{edu.get('degree', 'B.Tech CSE')} \t {edu.get('dates', '08/2023 – 05/2027')}")
+        lines.append(f"{edu.get('degree', 'Bachelor of Science in Computer Science')} \t {edu.get('dates', '08/2018 – 05/2022')}")
         lines.append(edu.get("institution", "University of California, Berkeley"))
         coursework = edu.get("coursework", [])
         if coursework:
