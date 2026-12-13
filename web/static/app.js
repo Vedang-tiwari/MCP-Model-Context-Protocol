@@ -1017,6 +1017,26 @@ async function openResumeEditor(jobId) {
       DOM.crmScorePill.className = `score-pill ${(data.match_score || 0) >= 70 ? 'score-high' : ((data.match_score || 0) >= 40 ? 'score-mid' : 'score-low')}`;
     }
 
+    // Hydrate Preview Identity & Education Headers dynamically from candidate template data
+    const pvName = document.getElementById('crm-pv-name');
+    const pvContact = document.getElementById('crm-pv-contact');
+    const pvTagline = document.getElementById('crm-pv-tagline');
+    const pvEduDeg = document.getElementById('crm-pv-edu-degree');
+    const pvEduDates = document.getElementById('crm-pv-edu-dates');
+    const pvEduInst = document.getElementById('crm-pv-edu-inst');
+    const pvEduCw = document.getElementById('crm-pv-edu-coursework');
+    if (pvName && rData.full_name) pvName.textContent = String(rData.full_name).toUpperCase();
+    if (pvContact && rData.contact_line) pvContact.textContent = rData.contact_line;
+    if (pvTagline && rData.tagline) pvTagline.textContent = rData.tagline;
+    if (rData.education) {
+      if (pvEduDeg && rData.education.degree) pvEduDeg.textContent = rData.education.degree;
+      if (pvEduDates && rData.education.dates) pvEduDates.textContent = rData.education.dates;
+      if (pvEduInst && rData.education.institution) pvEduInst.textContent = rData.education.institution;
+      if (pvEduCw && Array.isArray(rData.education.coursework) && rData.education.coursework.length > 0) {
+        pvEduCw.textContent = `Relevant Coursework: ${rData.education.coursework.join(', ')}`;
+      }
+    }
+
     // Populate Objective
     if (DOM.crmObjective) {
       DOM.crmObjective.value = rData.objective || rData.summary || '';
@@ -1167,22 +1187,31 @@ async function saveCustomResume(closeAfter = false) {
   if (!currentEditingJobId) return false;
 
   const parseCsv = (val) => (val || '').split(',').map(s => s.trim()).filter(Boolean);
+  const existingRData = (currentEditingData && currentEditingData.resume_data) ? currentEditingData.resume_data : {};
 
   const payload = {
+    full_name: existingRData.full_name,
+    email: existingRData.email,
+    phone: existingRData.phone,
+    links: existingRData.links,
+    tagline: existingRData.tagline,
+    contact_line: existingRData.contact_line,
+    education: existingRData.education,
+    certifications: existingRData.certifications,
     objective: DOM.crmObjective?.value || '',
     experiences: [
       {
-        title: "Software Engineer",
-        company: "TechNova Solutions",
-        location: "Remote",
-        dates: "01/2023 – Present",
+        title: (existingRData.experiences && existingRData.experiences[0]?.title) || "Software Engineer",
+        company: (existingRData.experiences && existingRData.experiences[0]?.company) || "TechNova Solutions",
+        location: (existingRData.experiences && existingRData.experiences[0]?.location) || "Remote",
+        dates: (existingRData.experiences && existingRData.experiences[0]?.dates) || "01/2023 – Present",
         bullets: [DOM.crmExp1B1?.value, DOM.crmExp1B2?.value, DOM.crmExp1B3?.value].filter(Boolean)
       },
       {
-        title: "Software Engineering Intern",
-        company: "Apex Cloud Systems",
-        location: "Remote",
-        dates: "06/2022 – 12/2022",
+        title: (existingRData.experiences && existingRData.experiences[1]?.title) || "Software Engineering Intern",
+        company: (existingRData.experiences && existingRData.experiences[1]?.company) || "Apex Cloud Systems",
+        location: (existingRData.experiences && existingRData.experiences[1]?.location) || "Remote",
+        dates: (existingRData.experiences && existingRData.experiences[1]?.dates) || "06/2022 – 12/2022",
         bullets: [DOM.crmExp2B1?.value, DOM.crmExp2B2?.value, DOM.crmExp2B3?.value].filter(Boolean)
       }
     ],
@@ -2334,12 +2363,51 @@ function escapeHtml(str) {
 // -----------------------------------------------------------------------------
 // App Initialization
 // -----------------------------------------------------------------------------
+async function fetchTemplatePreview() {
+  try {
+    const res = await fetch('/api/template/resume');
+    if (!res.ok) return;
+    const data = await res.json();
+    const t = data.template_data || {};
+
+    const heading = document.getElementById('vault-template-heading');
+    if (heading && data.candidate_name) {
+      heading.textContent = `Candidate Master Resume Template: ${data.candidate_name}`;
+    }
+
+    const pvName = document.getElementById('tmpl-preview-name');
+    const pvContact = document.getElementById('tmpl-preview-contact');
+    const pvTagline = document.getElementById('tmpl-preview-tagline');
+    const pvObjective = document.getElementById('tmpl-preview-objective');
+    const pvEduDeg = document.getElementById('tmpl-preview-edu-degree');
+    const pvEduDates = document.getElementById('tmpl-preview-edu-dates');
+    const pvEduInst = document.getElementById('tmpl-preview-edu-inst');
+    const pvEduCw = document.getElementById('tmpl-preview-edu-coursework');
+
+    if (pvName && t.full_name) pvName.textContent = String(t.full_name).toUpperCase();
+    if (pvContact && t.contact_line) pvContact.textContent = t.contact_line;
+    if (pvTagline && t.tagline) pvTagline.textContent = t.tagline;
+    if (pvObjective && t.objective) pvObjective.textContent = t.objective;
+    if (t.education) {
+      if (pvEduDeg && t.education.degree) pvEduDeg.textContent = t.education.degree;
+      if (pvEduDates && t.education.dates) pvEduDates.textContent = t.education.dates;
+      if (pvEduInst && t.education.institution) pvEduInst.textContent = t.education.institution;
+      if (pvEduCw && Array.isArray(t.education.coursework) && t.education.coursework.length > 0) {
+        pvEduCw.textContent = `Relevant Coursework: ${t.education.coursework.join(', ')}`;
+      }
+    }
+  } catch (err) {
+    console.warn('Could not load template preview:', err);
+  }
+}
+
 async function initApp() {
   initEventListeners();
   await Promise.all([
     fetchStats(),
     fetchJobs(),
     fetchProfile(),
+    fetchTemplatePreview(),
     fetchResumes(),
     fetchPlatforms(),
     fetchSystemInfo()

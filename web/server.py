@@ -739,20 +739,26 @@ async def api_save_job_custom_resume(request: Request) -> JSONResponse:
 
         safe_comp = re.sub(r'[^a-zA-Z0-9_]', '', job.company.replace(" ", "_"))
         safe_role = re.sub(r'[^a-zA-Z0-9_]', '', job.title.replace(" ", "_"))
-        base_name = f"custom_Candidate_{safe_comp}_{safe_role}_{job.id[:8]}"
+        base_defaults = docx_renderer.get_default_template_data()
+        prof_name = resume_data.get("full_name") or base_defaults.get("full_name") or "Candidate"
+        safe_name = re.sub(r'[^a-zA-Z0-9_]', '', str(prof_name).replace(" ", "_")) or "Candidate"
+
+        # Preserve identity / education header metadata when client submits partial fields
+        merged_resume_data = {**base_defaults, **resume_data}
+        base_name = f"custom_{safe_name}_{safe_comp}_{safe_role}_{job.id[:8]}"
 
         docx_path = f"data/artifacts/{base_name}.docx"
         txt_path = f"data/artifacts/{base_name}.txt"
 
-        rendered_docx = docx_renderer.render(resume_data, docx_path)
-        plain_text = docx_renderer.render_plain_text(resume_data)
+        rendered_docx = docx_renderer.render(merged_resume_data, docx_path)
+        plain_text = docx_renderer.render_plain_text(merged_resume_data)
         Path(txt_path).write_text(plain_text, encoding="utf-8")
 
         meta_updates = {
-            "custom_resume": resume_data,
+            "custom_resume": merged_resume_data,
             "custom_resume_docx": rendered_docx,
             "custom_resume_text": txt_path,
-            "tailored_summary": resume_data.get("objective", ""),
+            "tailored_summary": merged_resume_data.get("objective", ""),
             "tailored_cover_letter": cover_letter,
             "custom_resume_updated_at": datetime.now(timezone.utc).isoformat()
         }
@@ -794,7 +800,8 @@ async def api_download_job_custom_resume(request: Request) -> Response:
         base_data = docx_renderer.get_default_template_data()
         safe_comp = re.sub(r'[^a-zA-Z0-9_]', '', job.company.replace(" ", "_"))
         safe_role = re.sub(r'[^a-zA-Z0-9_]', '', job.title.replace(" ", "_"))
-        docx_path = f"data/artifacts/Candidate_{safe_comp}_{safe_role}.docx"
+        safe_name = re.sub(r'[^a-zA-Z0-9_]', '', str(base_data.get("full_name", "Candidate")).replace(" ", "_")) or "Candidate"
+        docx_path = f"data/artifacts/{safe_name}_{safe_comp}_{safe_role}.docx"
         docx_renderer.render(base_data, docx_path)
 
     p = Path(docx_path)

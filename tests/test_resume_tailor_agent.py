@@ -65,11 +65,16 @@ class TestResumeTailorAgent(unittest.TestCase):
         )
 
         artifacts = asyncio.run(self.agent.tailor_for_job(job, generate_pdf=False))
+        p_yaml = self.profile_mgr.get_profile_yaml()
+        expected_name = p_yaml.get("identity", {}).get("full_name", "Alex Mercer").upper()
+        expected_company = (p_yaml.get("experience") or [{}])[0].get("company", "TechNova Solutions")
+        expected_inst = (p_yaml.get("education") or [{}])[0].get("institution", "University of California, Berkeley")
+
         self.assertTrue(artifacts.audit_passed)
         self.assertEqual(len(artifacts.audit_violations), 0)
-        self.assertIn("ALEX MERCER", artifacts.ats_text)
-        self.assertIn("TechNova Solutions", artifacts.ats_text)
-        self.assertIn("University of California, Berkeley", artifacts.ats_text)
+        self.assertIn(expected_name, artifacts.ats_text)
+        self.assertIn(expected_company, artifacts.ats_text)
+        self.assertIn(expected_inst, artifacts.ats_text)
         self.assertIn("OBJECTIVE", artifacts.ats_text)
         self.assertIn("EDUCATION", artifacts.ats_text)
         self.assertIn("SKILL SUMMARY", artifacts.ats_text)
@@ -107,9 +112,10 @@ class TestResumeTailorAgent(unittest.TestCase):
         )
         artifacts = asyncio.run(self.agent.tailor_for_job(job, generate_pdf=False))
         words = artifacts.cover_letter.split()
+        expected_name = self.profile_mgr.get_profile_yaml().get("identity", {}).get("full_name", "Alex Mercer")
         self.assertLessEqual(len(words), 200)
         self.assertIn("Stripe", artifacts.cover_letter)
-        self.assertIn("Alex Mercer", artifacts.cover_letter)
+        self.assertIn(expected_name, artifacts.cover_letter)
 
     def test_api_tailor_job_resume(self):
         # Insert a job in database

@@ -40,11 +40,17 @@ class TestResumeTemplateAndEditor(unittest.TestCase):
         self.db.delete_job("test_edit_job_999")
 
     def test_default_template_data(self):
-        """Default template data must contain Alex Mercer's ground truth credentials."""
+        """Default template data must match active candidate profile ground truth credentials."""
+        p_yaml = ProfileManager().get_profile_yaml()
+        identity = p_yaml.get("identity", {})
+        expected_name = identity.get("full_name", "Alex Mercer").upper()
+        expected_email = identity.get("email", "alex.mercer@example.com")
+        expected_phone = identity.get("phone", "+1 (555) 019-2834")
+
         data = self.renderer.get_default_template_data()
-        self.assertIn("ALEX MERCER", data["full_name"].upper())
-        self.assertIn("alex.mercer@example.com", data["contact_line"])
-        self.assertIn("5550192834", data["contact_line"])
+        self.assertIn(expected_name, data["full_name"].upper())
+        self.assertIn(expected_email, data["contact_line"])
+        self.assertIn(expected_phone, data["contact_line"])
         self.assertTrue(len(data["objective"]) > 30)
         self.assertTrue(len(data["experiences"]) >= 2)
         self.assertTrue(len(data["projects"]) >= 2)
@@ -53,6 +59,7 @@ class TestResumeTemplateAndEditor(unittest.TestCase):
     def test_render_docx_validity(self):
         """Rendering to docx must produce a valid OpenXML package containing updated text."""
         custom_data = self.renderer.get_default_template_data()
+        expected_name = custom_data["full_name"].upper()
         custom_data["objective"] = "Targeted AI Systems Architect specializing in autonomous agent workflows."
 
         out_path = self.renderer.render(custom_data, str(self.test_output))
@@ -65,16 +72,17 @@ class TestResumeTemplateAndEditor(unittest.TestCase):
             tree = ET.fromstring(zin.read("word/document.xml"))
             full_text = "".join(tree.itertext())
             self.assertIn("Targeted AI Systems Architect", full_text)
-            self.assertIn("ALEX MERCER", full_text)
+            self.assertIn(expected_name, full_text)
 
     def test_api_template_resume_endpoints(self):
         """Web API must provide the template JSON and downloadable .docx file."""
+        expected_name = ProfileManager().get_profile_yaml().get("identity", {}).get("full_name", "Alex Mercer").upper()
         res_json = self.client.get("/api/template/resume")
         self.assertEqual(res_json.status_code, 200)
         data = res_json.json()
         self.assertTrue(data["success"])
         self.assertEqual(data["template_name"], "mcp-resume-template.docx")
-        self.assertIn("ALEX MERCER", data["candidate_name"].upper())
+        self.assertIn(expected_name, data["candidate_name"].upper())
 
         res_dl = self.client.get("/api/template/resume/download")
         self.assertEqual(res_dl.status_code, 200)

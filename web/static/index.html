@@ -444,7 +444,7 @@
               <span class="badge badge-success" style="font-size: 10px;">OFFICIAL WORD ATS TEMPLATE</span>
               <span class="badge" style="background: rgba(255, 255, 255, 0.08);">mcp-resume-template.docx</span>
             </div>
-            <h2 style="font-size: 16px; font-weight: 600; color: var(--color-text); margin-top: 4px;">Candidate Master Resume Template: Alex Mercer</h2>
+            <h2 id="vault-template-heading" style="font-size: 16px; font-weight: 600; color: var(--color-text); margin-top: 4px;">Candidate Master Resume Template</h2>
             <p class="input-hint" style="margin-top: 2px;">
               Active single-column ATS Word template strictly enforced for all autonomous and tailored applications. Features zero-fabrication ground truth, dynamic objective synthesis, and role-prioritized tech stacks.
             </p>
@@ -466,26 +466,26 @@
         <div id="vault-template-preview-card" style="display: none; margin-top: var(--space-4); padding: var(--space-4); background: var(--color-surface-inset); border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
           <div style="max-width: 760px; margin: 0 auto; background: #ffffff; color: #111111; padding: 28px 36px; border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; line-height: 1.4;">
             <div style="text-align: center; border-bottom: 1.5px solid #222222; padding-bottom: 8px; margin-bottom: 12px;">
-              <div style="font-size: 18px; font-weight: bold; letter-spacing: 0.5px; color: #000000;">ALEX MERCER</div>
-              <div style="font-size: 10px; color: #444444; margin-top: 3px;">Email: alex.mercer@example.com | Mob: +1 (555) 019-2834 | GitHub | LinkedIn | Portfolio</div>
-              <div style="font-size: 9.5px; color: #555555; margin-top: 2px; font-style: italic;">Open to Relocation | Willing to work remotely</div>
+              <div id="tmpl-preview-name" style="font-size: 18px; font-weight: bold; letter-spacing: 0.5px; color: #000000;">CANDIDATE NAME</div>
+              <div id="tmpl-preview-contact" style="font-size: 10px; color: #444444; margin-top: 3px;">Email: candidate@example.com | Mob: +1 (555) 019-2834 | GitHub | LinkedIn | Portfolio</div>
+              <div id="tmpl-preview-tagline" style="font-size: 9.5px; color: #555555; margin-top: 2px; font-style: italic;">Open to Relocation | Willing to work remotely</div>
             </div>
 
             <div style="margin-bottom: 10px;">
               <div style="font-weight: bold; font-size: 12px; color: #000000; border-bottom: 1px solid #cccccc; padding-bottom: 2px; margin-bottom: 4px;">OBJECTIVE</div>
               <div style="font-size: 10.5px; color: #222222; text-align: justify;" id="tmpl-preview-objective">
-                AI/ML and Software Engineering practitioner specializing in autonomous agent workflows, distributed backend systems, and full-stack application development. Experienced in building high-throughput APIs, data pipelines, and stealth browser automation using Python, FastAPI, Playwright, React, PostgreSQL, and Docker.
+                Target-role objective loaded dynamically from your candidate profile (config/profile.yaml).
               </div>
             </div>
 
             <div style="margin-bottom: 10px;">
               <div style="font-weight: bold; font-size: 12px; color: #000000; border-bottom: 1px solid #cccccc; padding-bottom: 2px; margin-bottom: 4px;">EDUCATION</div>
               <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 11px;">
-                <span>Bachelor of Technology in Computer Science & Engineering</span>
-                <span style="color: #444444;">08/2023 – 05/2027</span>
+                <span id="tmpl-preview-edu-degree">Bachelor of Science in Computer Science</span>
+                <span id="tmpl-preview-edu-dates" style="color: #444444;">08/2018 – 05/2022</span>
               </div>
-              <div style="color: #444444; font-size: 10.5px;">University of California, Berkeley</div>
-              <div style="color: #333333; font-size: 10px; margin-top: 2px;">Relevant Coursework: Data Structures & Algorithms, Operating Systems, Database Management Systems, Machine Learning</div>
+              <div id="tmpl-preview-edu-inst" style="color: #444444; font-size: 10.5px;">University Name</div>
+              <div id="tmpl-preview-edu-coursework" style="color: #333333; font-size: 10px; margin-top: 2px;">Relevant Coursework: Data Structures &amp; Algorithms, Operating Systems, Database Systems</div>
             </div>
 
             <div style="margin-bottom: 10px;">
@@ -1092,9 +1092,9 @@
         <div id="crm-tab-preview" style="display: none;">
           <div style="max-width: 760px; margin: 0 auto; background: #ffffff; color: #111111; padding: 28px 36px; border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; line-height: 1.4;">
             <div style="text-align: center; border-bottom: 1.5px solid #222222; padding-bottom: 8px; margin-bottom: 12px;">
-              <div style="font-size: 18px; font-weight: bold; color: #000000;" id="crm-pv-name">ALEX MERCER</div>
-              <div style="font-size: 10px; color: #444444; margin-top: 3px;" id="crm-pv-contact">Email: alex.mercer@example.com | Mob: +1 (555) 019-2834 | GitHub | LinkedIn | Portfolio</div>
-              <div style="font-size: 9.5px; color: #555555; margin-top: 2px; font-style: italic;">Open to Relocation | Willing to work remotely</div>
+              <div style="font-size: 18px; font-weight: bold; color: #000000;" id="crm-pv-name">CANDIDATE NAME</div>
+              <div style="font-size: 10px; color: #444444; margin-top: 3px;" id="crm-pv-contact">Email: candidate@example.com | Mob: +1 (555) 019-2834 | GitHub | LinkedIn | Portfolio</div>
+              <div style="font-size: 9.5px; color: #555555; margin-top: 2px; font-style: italic;" id="crm-pv-tagline">Open to Relocation | Willing to work remotely</div>
             </div>
 
             <div style="margin-bottom: 10px;">
@@ -1105,11 +1105,11 @@
             <div style="margin-bottom: 10px;">
               <div style="font-weight: bold; font-size: 12px; color: #000000; border-bottom: 1px solid #cccccc; padding-bottom: 2px; margin-bottom: 4px;">EDUCATION</div>
               <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 11px;">
-                <span>Bachelor of Technology in Computer Science & Engineering</span>
-                <span style="color: #444444;">08/2023 – 05/2027</span>
+                <span id="crm-pv-edu-degree">Bachelor of Science in Computer Science</span>
+                <span id="crm-pv-edu-dates" style="color: #444444;">08/2018 – 05/2022</span>
               </div>
-              <div style="color: #444444; font-size: 10.5px;">University of California, Berkeley</div>
-              <div style="color: #333333; font-size: 10px; margin-top: 2px;">Relevant Coursework: Data Structures & Algorithms, Operating Systems, Database Management Systems, Machine Learning</div>
+              <div id="crm-pv-edu-inst" style="color: #444444; font-size: 10.5px;">University Name</div>
+              <div id="crm-pv-edu-coursework" style="color: #333333; font-size: 10px; margin-top: 2px;">Relevant Coursework: Data Structures & Algorithms, Operating Systems, Database Management Systems, Machine Learning</div>
             </div>
 
             <div style="margin-bottom: 10px;">
