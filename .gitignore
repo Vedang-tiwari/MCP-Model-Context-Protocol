@@ -28,18 +28,18 @@ COMMANDS.txt
 candidate_profile.json
 config/candidate_profile.json
 !config/candidate_profile.example.json
+config/profile.yaml
+!config/profile.example.yaml
+config/search_preferences.json
+!config/search_preferences.example.json
 
-# Candidate resumes
+# Candidate resumes (keep private locally, track only clean open-source example template)
 resume_swe.pdf
 resume_fde.docx
-data/resumes/resume_swe.pdf
-data/resumes/resume_fde.docx
+data/resumes/
 *.pdf
 *.docx
-!config/resume.pdf
-!data/resumes/resume_ai_engineer.pdf
-!data/resumes/resume_fde.pdf
-!data/templates/mcp-resume-template.docx
+!data/templates/mcp-resume-template.example.docx
 
 # Local databases and browser profile sessions
 data/*.db
